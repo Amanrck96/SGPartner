@@ -41,35 +41,63 @@ export default function ContactForm() {
     defaultValues: {
       name: "",
       email: "",
+      subject: "",
       message: "",
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-  const formEndpoint = 'https://formspree.io/f/{your-form-hash}'; // Replace with your actual Formspree endpoint
-  try {
-    const response = await fetch(formEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values)
-    });
-    if (response.ok) {
-      toast({
-        title: "Message Sent!",
-        description: "Thank you for reaching out. We will get back to you shortly.",
+    // For a static site, you have several options:
+    // 1. Use Formspree (recommended for static sites)
+    // 2. Use EmailJS
+    // 3. Use Netlify Forms (if deploying to Netlify)
+    // 4. Use a third-party service like Getform, Formspark, etc.
+    
+    // Option 1: Formspree (replace with your actual form endpoint)
+    const formEndpoint = 'https://formspree.io/f/YOUR_FORM_ID'; // Replace YOUR_FORM_ID with your actual Formspree form ID
+    
+    // Option 2: EmailJS (uncomment and configure if using EmailJS)
+    // const serviceId = 'YOUR_SERVICE_ID';
+    // const templateId = 'YOUR_TEMPLATE_ID';
+    // const publicKey = 'YOUR_PUBLIC_KEY';
+    
+    try {
+      // Formspree implementation
+      const response = await fetch(formEndpoint, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          name: values.name,
+          email: values.email,
+          subject: values.subject,
+          message: values.message,
+          _replyto: values.email,
+          _subject: `Contact Form: ${values.subject}`
+        })
       });
-      form.reset();
-    } else {
-      throw new Error('Form submission failed');
+      
+      if (response.ok) {
+        toast({
+          title: "Message Sent!",
+          description: "Thank you for reaching out. We will get back to you shortly.",
+        });
+        form.reset();
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Form submission failed');
+      }
+    } catch (error) {
+      console.error('Form submission error:', error);
+      toast({
+        title: "Error",
+        description: "There was a problem sending your message. Please try again or contact us directly at sgpartnerindia@gmail.com",
+        variant: "destructive"
+      });
     }
-  } catch (error) {
-    toast({
-      title: "Error",
-      description: "There was a problem sending your message. Please try again.",
-      variant: "destructive"
-    });
   }
-}
 
   return (
     <Card className="shadow-lg">

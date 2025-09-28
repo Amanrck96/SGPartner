@@ -1,10 +1,14 @@
 import type {NextConfig} from 'next';
 
+const isGhPages = process.env.GH_PAGES === 'true';
+const repoBasePath = '/SGPartner';
+
 const nextConfig: NextConfig = {
   /* config options here */
   trailingSlash: true,
   output: 'export',
-  basePath: '',
+  basePath: isGhPages ? repoBasePath : '',
+  assetPrefix: isGhPages ? repoBasePath + '/' : undefined,
   images: {
     unoptimized: true,
     remotePatterns: [
