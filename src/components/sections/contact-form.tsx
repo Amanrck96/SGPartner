@@ -53,8 +53,8 @@ export default function ContactForm() {
     // 3. Use Netlify Forms (if deploying to Netlify)
     // 4. Use a third-party service like Getform, Formspark, etc.
     
-    // Option 1: Formspree (replace with your actual form endpoint)
-    const formEndpoint = 'https://formspree.io/f/YOUR_FORM_ID'; // Replace YOUR_FORM_ID with your actual Formspree form ID
+    // Option 1: Formspree (live endpoint)
+    const formEndpoint = 'https://formspree.io/f/xeorenkj';
     
     // Option 2: EmailJS (uncomment and configure if using EmailJS)
     // const serviceId = 'YOUR_SERVICE_ID';
