@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import * as React from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -35,6 +36,7 @@ const formSchema = z.object({
 
 export default function ContactForm() {
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,6 +49,7 @@ export default function ContactForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
     // For a static site, you have several options:
     // 1. Use Formspree (recommended for static sites)
     // 2. Use EmailJS
@@ -96,6 +99,8 @@ export default function ContactForm() {
         description: "There was a problem sending your message. Please try again or contact us directly at sgpartnerindia@gmail.com",
         variant: "destructive"
       });
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -163,7 +168,18 @@ export default function ContactForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" size="lg">Send Message</Button>
+            <Button 
+              type="submit" 
+              className="w-full" 
+              size="lg" 
+              disabled={isSubmitting}
+              aria-describedby="form-status"
+            >
+              {isSubmitting ? "Sending..." : "Send Message"}
+            </Button>
+            <div id="form-status" aria-live="polite" className="sr-only">
+              {isSubmitting ? "Sending your message..." : ""}
+            </div>
           </form>
         </Form>
       </CardContent>
